@@ -1,0 +1,23 @@
+# Setup and the secrets it needs: https://github.com/oncoursesystems/workflows/blob/main/docs/sentry-fix.md
+
+name: sentry-fix-merged
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  merged:
+    if: github.event.pull_request.merged && contains(github.event.pull_request.labels.*.name, 'sentry-autofix')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: oncoursesystems/workflows/.github/actions/sentry-fix-merged@main
+        with:
+          github-token: ${{ github.token }}
+          sentry-token: ${{ secrets.SENTRY_TOKEN }}
+          sentry-org: ${{ vars.SENTRY_ORG }}

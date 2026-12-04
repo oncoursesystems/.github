@@ -1,0 +1,8 @@
+{
+  "name": "OnCourse Sentry fix merged",
+  "description": "Marks the Sentry issues a merged sentry-fix pull request fixed, so the release that ships it resolves them. Goes with the Sentry fix template.",
+  "iconName": "octicon bug",
+  "categories": [
+    "Automation"
+  ]
+}

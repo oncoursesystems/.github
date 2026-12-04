@@ -1,0 +1,39 @@
+# Setup and the secrets it needs: https://github.com/oncoursesystems/workflows/blob/main/docs/sentry-fix.md
+
+name: sentry-fix
+
+on:
+  schedule:
+    - cron: "0 11 * * 1"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Issues to attempt, from 1 to 20. Empty uses the config's limit
+        type: string
+      dry-run:
+        description: Print the walk only, and run no fixer
+        type: boolean
+        default: true
+
+concurrency:
+  group: sentry-fix
+  cancel-in-progress: false
+
+jobs:
+  sentry-fix:
+    uses: oncoursesystems/workflows/.github/workflows/sentry-fix.yml@main
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    with:
+      limit: ${{ inputs.limit }}
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+      runs-on: linux
+      sentry-org: ${{ vars.SENTRY_ORG }}
+      bot-client-id: ${{ vars.GH_APP_CLIENT_ID }}
+    secrets:
+      sentry-token: ${{ secrets.SENTRY_TOKEN }}
+      typesafe-api-key: ${{ secrets.TYPESAFE_AI_KEY }}
+      claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      bot-app-private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
