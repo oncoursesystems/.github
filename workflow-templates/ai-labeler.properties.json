@@ -1,0 +1,8 @@
+{
+  "name": "OnCourse AI labeler",
+  "description": "Adds or removes each label the repository defines in .github/ai-labeler.yml from Jev's answer to one yes or no question.",
+  "iconName": "octicon tag",
+  "categories": [
+    "Automation"
+  ]
+}

@@ -1,0 +1,68 @@
+# Setup and the secrets it needs: https://github.com/oncoursesystems/workflows/blob/main/docs/ai-review.md
+
+name: ai-review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [edited]
+  workflow_dispatch:
+    inputs:
+      pull-request:
+        description: Number of the pull request to review
+        required: true
+        type: number
+      start-over:
+        description: Review the whole pull request as round 1. Clear it to continue from the last review.
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  checks: write
+  id-token: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  review:
+    # Dependabot pull requests are skipped, because their runs cannot read the secrets.
+    if: >-
+      github.event_name == 'workflow_dispatch' || (
+        github.event_name == 'issue_comment' &&
+        github.event.issue.pull_request &&
+        github.event.comment.user.type == 'Bot' &&
+        github.event.sender.type != 'Bot' &&
+        startsWith(github.event.comment.body, '<!-- ai-review:summary -->')) || (
+        github.event_name == 'pull_request' &&
+        !github.event.pull_request.draft &&
+        github.event.pull_request.user.login != 'dependabot[bot]')
+    concurrency:
+      group: >-
+        ${{ github.workflow }}-${{ github.event_name == 'issue_comment' &&
+        (github.event.sender.type == 'Bot' || github.event.comment.user.type != 'Bot') && github.run_id ||
+        github.event.pull_request.number || github.event.issue.number || inputs.pull-request }}
+      cancel-in-progress: true
+    runs-on: linux
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || format('refs/pull/{0}/head', github.event.issue.number || inputs.pull-request) }}
+          fetch-depth: 50
+          persist-credentials: false
+
+      - uses: oncoursesystems/workflows/.github/actions/ai-review@main
+        with:
+          github-token: ${{ github.token }}
+          bot-client-id: ${{ vars.GH_APP_CLIENT_ID }}
+          bot-app-private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          claude-code-oauth-token: ${{ secrets.CLAUDE_TOKEN }}
+          pull-request: ${{ inputs.pull-request }}
+          start-over: ${{ inputs.start-over }}
+          anthropic-federation-rule-id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          anthropic-organization-id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          anthropic-service-account-id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          anthropic-workspace-id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}

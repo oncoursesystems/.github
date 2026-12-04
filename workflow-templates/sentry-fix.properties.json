@@ -1,0 +1,8 @@
+{
+  "name": "OnCourse Sentry fix",
+  "description": "Has Claude fix the repository's most frequent production Sentry issues each week and opens a pull request for each confident fix. Add the sentry-fix-merged template too.",
+  "iconName": "octicon bug",
+  "categories": [
+    "Automation"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "OnCourse AI review",
+  "description": "Reviews each pull request with Claude bug finders sized by its risk tier. Its check is neutral and never blocks a merge.",
+  "iconName": "octicon code-review",
+  "categories": [
+    "Automation"
+  ]
+}

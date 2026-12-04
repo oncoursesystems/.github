@@ -1,0 +1,8 @@
+{
+  "name": "OnCourse risk tier",
+  "description": "Classifies each pull request as low, medium or high risk and publishes the tier as a label and a check.",
+  "iconName": "octicon shield",
+  "categories": [
+    "Automation"
+  ]
+}

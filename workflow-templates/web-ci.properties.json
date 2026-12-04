@@ -1,0 +1,8 @@
+{
+  "name": "OnCourse web CI",
+  "description": "Builds and tests a web application on every push and pull request with the shared web-ci workflow.",
+  "iconName": "octicon package",
+  "categories": [
+    "Continuous integration"
+  ]
+}

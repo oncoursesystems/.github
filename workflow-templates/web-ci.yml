@@ -1,0 +1,14 @@
+# Setup and the secrets it needs: https://github.com/oncoursesystems/workflows/blob/main/docs/web-ci.md
+
+name: ci
+
+on:
+  push:
+    branches: [$default-branch]
+  pull_request:
+    branches: [$default-branch]
+
+jobs:
+  ci:
+    uses: oncoursesystems/workflows/.github/workflows/web-ci.yml@main
+    secrets: inherit
